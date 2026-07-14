@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_mrp_downtime_log" model="ir.sequence">
+        <field name="name">Machine Downtime Log</field>
+        <field name="code">mrp.downtime.log</field>
+        <field name="prefix">DT</field>
+        <field name="padding">5</field>
+    </record>
+
+    <record id="ir_cron_downtime_weekly_report" model="ir.cron">
+        <field name="name">Manufacturing: Weekly Downtime Report</field>
+        <field name="model_id" ref="model_mrp_downtime_log"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_weekly_report()</field>
+        <field name="interval_number">7</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+    </record>
+</odoo>

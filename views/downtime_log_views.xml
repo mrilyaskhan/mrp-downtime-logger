@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Downtime Log List View -->
+    <record id="view_downtime_log_tree" model="ir.ui.view">
+        <field name="name">mrp.downtime.log.tree</field>
+        <field name="model">mrp.downtime.log</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'ongoing'"
+                  decoration-muted="state == 'resolved'">
+                <field name="name"/>
+                <field name="workcenter_id"/>
+                <field name="reason_category"/>
+                <field name="start_time"/>
+                <field name="end_time"/>
+                <field name="duration_hours" string="Duration (hrs)" sum="Total Hours"/>
+                <field name="production_loss" string="Loss (units)" sum="Total Loss"/>
+                <field name="production_id"/>
+                <field name="state" widget="badge"
+                       decoration-danger="state == 'ongoing'"
+                       decoration-success="state == 'resolved'"/>
+                <button name="action_resolve" type="object"
+                        string="Resolve" icon="fa-check"
+                        invisible="state == 'resolved'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Downtime Log Form View -->
+    <record id="view_downtime_log_form" model="ir.ui.view">
+        <field name="name">mrp.downtime.log.form</field>
+        <field name="model">mrp.downtime.log</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_resolve" type="object"
+                            string="Mark as Resolved" class="btn-primary"
+                            invisible="state == 'resolved'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="ongoing,resolved"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="workcenter_id"/>
+                            <field name="production_id"/>
+                            <field name="reported_by"/>
+                        </group>
+                        <group>
+                            <field name="reason_category"/>
+                            <field name="start_time"/>
+                            <field name="end_time"/>
+                            <field name="duration_hours" readonly="1"/>
+                            <field name="production_loss" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Describe what happened and what corrective action was taken..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_downtime_log_search" model="ir.ui.view">
+        <field name="name">mrp.downtime.log.search</field>
+        <field name="model">mrp.downtime.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="workcenter_id"/>
+                <field name="reason_category"/>
+                <filter string="Ongoing" name="filter_ongoing"
+                        domain="[('state','=','ongoing')]"/>
+                <filter string="Resolved" name="filter_resolved"
+                        domain="[('state','=','resolved')]"/>
+                <filter string="This Month" name="filter_month"
+                        domain="[('start_time','&gt;=', (context_today()).strftime('%Y-%m-01'))]"/>
+                <group expand="1" string="Group By">
+                    <filter string="Work Center" name="group_wc"
+                            context="{'group_by':'workcenter_id'}"/>
+                    <filter string="Reason" name="group_reason"
+                            context="{'group_by':'reason_category'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Graph View -->
+    <record id="view_downtime_log_graph" model="ir.ui.view">
+        <field name="name">mrp.downtime.log.graph</field>
+        <field name="model">mrp.downtime.log</field>
+        <field name="arch" type="xml">
+            <graph string="Downtime by Work Center" type="bar">
+                <field name="workcenter_id"/>
+                <field name="duration_hours" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_downtime_log" model="ir.actions.act_window">
+        <field name="name">Downtime Log</field>
+        <field name="res_model">mrp.downtime.log</field>
+        <field name="view_mode">list,form,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Log your first machine downtime event!
+            </p>
+        </field>
+    </record>
+
+    <record id="action_downtime_ongoing" model="ir.actions.act_window">
+        <field name="name">Active Downtime</field>
+        <field name="res_model">mrp.downtime.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state','=','ongoing')]</field>
+    </record>
+
+    <!-- Work Center OEE Extension -->
+    <record id="view_mrp_workcenter_form_oee" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form.oee</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button class="oe_stat_button" type="object"
+                            name="action_resolve" icon="fa-clock-o">
+                        <div class="o_field_widget o_stat_info">
+                            <span class="o_stat_value"><field name="total_downtime_hours"/> hrs</span>
+                            <span class="o_stat_text">Downtime (30d)</span>
+                        </div>
+                    </button>
+                    <button class="oe_stat_button" icon="fa-tachometer">
+                        <div class="o_field_widget o_stat_info">
+                            <span class="o_stat_value"><field name="oee_score"/>%</span>
+                            <span class="o_stat_text">OEE Score</span>
+                        </div>
+                    </button>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

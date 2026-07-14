@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_downtime_root"
+              name="Downtime"
+              parent="mrp.menu_mrp_root"
+              sequence="45"/>
+    <menuitem id="menu_downtime_log"
+              name="Downtime Log"
+              parent="menu_downtime_root"
+              action="action_downtime_log"
+              sequence="10"/>
+    <menuitem id="menu_downtime_ongoing"
+              name="Active Downtime"
+              parent="menu_downtime_root"
+              action="action_downtime_ongoing"
+              sequence="20"/>
+</odoo>
